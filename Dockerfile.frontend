@@ -1,0 +1,31 @@
+# Use an official lightweight Python image
+FROM python:3.12-slim
+
+# Set work directory
+WORKDIR /workspace
+
+# Install curl for health checking
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy frontend source files
+COPY frontend /workspace/frontend
+
+# Expose Streamlit default port
+EXPOSE 8501
+
+# Set environmental variables
+ENV PYTHONUNBUFFERED=1
+ENV BACKEND_URL=http://backend:8000
+
+# Healthcheck for Streamlit
+HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+
+# Command to run streamlit
+CMD ["streamlit", "run", "frontend/app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/workspace/app
+      - ./data:/workspace/data
+    env_file:
+      - .env
+    environment:
+      - UPLOAD_DIR=data/uploads
+      - VECTORSTORE_DIR=data/chroma
+    restart: always
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: rag-frontend
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/workspace/frontend
+    env_file:
+      - .env
+    environment:
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    restart: always
